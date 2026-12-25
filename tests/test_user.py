@@ -1,4 +1,3 @@
-
 import unittest
 
 from library_app.book import Novel, Magazine
