@@ -8,11 +8,11 @@ class Library:
     
 
     def add_book(self, book):
-        if not book.book_id:
+        if not book.book_id.strip():
             return False
         
         for b in self.books:
-            if b.book_id == book.book_id:
+            if b.book_id.strip().casefold() == book.book_id.strip().casefold():
                 return False
         
         self.books.append(book)
@@ -33,7 +33,7 @@ class Library:
 
     def get_book(self, book_id):
         for b in self.books:
-            if b.book_id.strip().casefold() == book_id.strip().casefold():
+            if b.book_id.strip().casefold() == book.book_id.strip().casefold():
                 return b
         return None
         
@@ -46,6 +46,8 @@ class Library:
         
 
     def show_all_books(self):
+        if not self.books:
+            return "There are no books in the library."
         return "\n".join(b.show_info() for b in self.books)
         
 
