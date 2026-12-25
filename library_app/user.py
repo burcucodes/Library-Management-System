@@ -28,27 +28,30 @@ class User:
             return True
         return False
 
+    def list_borrowed_books(self) -> list:
+        return list(self.borrowed_books)
+
     # def list_borrowed_books(self) -> list:
     #     return list(self.borrowed_books)
 
-    def list_borrowed_books(self) -> str:
-        if not self.borrowed_books:
-         return f"Hi {self.name}, you currently have no borrowed books."
+    # def list_borrowed_books(self) -> str:
+    #     if not self.borrowed_books:
+    #      return f"Hi {self.name}, you currently have no borrowed books."
 
-        lines = [f"Hi {self.name}, here are your borrowed books:"]
-        for index, book in enumerate(self.borrowed_books, start=1):
-            if hasattr(book, "show_info"):
-                lines.append(f"  {index}. {book.show_info()}")
-            elif isinstance(book, dict):
-                title = book.get("title", "Unknown Title")
-                book_id = book.get("book_id", "N/A")
-                lines.append(f"  {index}. [{book_id}] {title}")
-            else:
-                title = getattr(book, "title", str(book))
-                book_id = getattr(book, "book_id", "N/A")
-                lines.append(f"  {index}. [{book_id}] {title}")
+    #     lines = [f"Hi {self.name}, here are your borrowed books:"]
+    #     for index, book in enumerate(self.borrowed_books, start=1):
+    #         if hasattr(book, "show_info"):
+    #             lines.append(f"  {index}. {book.show_info()}")
+    #         elif isinstance(book, dict):
+    #             title = book.get("title", "Unknown Title")
+    #             book_id = book.get("book_id", "N/A")
+    #             lines.append(f"  {index}. [{book_id}] {title}")
+    #         else:
+    #             title = getattr(book, "title", str(book))
+    #             book_id = getattr(book, "book_id", "N/A")
+    #             lines.append(f"  {index}. [{book_id}] {title}")
 
-        return "\n".join(lines)
+    #     return "\n".join(lines)
 
     # def to_dict(self) -> dict:
     #     return {
