@@ -1,5 +1,5 @@
-from book import Book, Magazine, Novel
-from user import User
+from library_app.book import Book, Magazine, Novel
+from library_app.user import User
 
 alice = User("Alice", "pass123")
 bob = User("Bob", "secret456")
