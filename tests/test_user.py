@@ -1,47 +1,136 @@
-from library_app.book import Book, Magazine, Novel
+
+import unittest
+
+from library_app.book import Novel, Magazine
 from library_app.user import User
 
-alice = User("Alice", "pass123")
-bob = User("Bob", "secret456")
 
-novel = Novel("N-1", "1984", "George Orwell", 1949, "Dystopia")
-magazine = Magazine("M-2", "National Geographic", "Editorial", 2026, 12)
-book = Book("B-3", "Clean Architecture", "Robert C. Martin", 2017)
+class TestUser(unittest.TestCase):
 
-# 1. Successful borrow
-assert alice.borrow_book(novel) is True
-assert novel in alice.list_borrowed_books()
-assert novel.is_borrowed is True
-assert novel.borrowed_by is alice
+    def setUp(self):
+        self.user = User("Alice", "pass123")
+        self.novel = Novel(
+            "N001",
+            "1984",
+            "George Orwell",
+            1949,
+            "Dystopia"
+        )
 
-# 2. Another user cannot borrow an already borrowed book
-assert bob.borrow_book(novel) is False
-assert novel not in bob.list_borrowed_books()
-assert novel.borrowed_by is alice
+    def test_create_user(self):
+        self.assertEqual(self.user.name, "Alice")
+        self.assertEqual(self.user.password, "pass123")
+        self.assertEqual(self.user.borrowed_books, [])
 
-# 3. A user cannot borrow the same book twice
-assert alice.borrow_book(novel) is False
-assert len(alice.borrowed_books) == 1
+    def test_user_can_borrow_book(self):
+        result = self.user.borrow_book(self.novel)
 
-# 4. Another user cannot return someone else's book
-assert bob.return_book(novel) is False
-assert novel in alice.borrowed_books
+        self.assertTrue(result)
+        self.assertIn(self.novel, self.user.borrowed_books)
+        self.assertIs(self.novel.borrowed_by, self.user)
 
-# 5. Cannot return an unborrowed book
-assert alice.return_book(book) is False
+    def test_user_can_borrow_magazine(self):
+        magazine = Magazine(
+            "M001",
+            "Science",
+            "Editorial Team",
+            2026,
+            4
+        )
 
-# 6. Successful return
-assert alice.return_book(novel) is True
-assert novel.is_borrowed is False
-assert novel.borrowed_by is None
+        result = self.user.borrow_book(magazine)
 
-# 7. Serialization
-alice.borrow_book(magazine)
+        self.assertTrue(result)
+        self.assertIn(magazine, self.user.borrowed_books)
 
-assert alice.to_dict() == {
-    "name": "Alice",
-    "password": "pass123",
-    "borrowed_book_ids": ["M-2"],
-}
+    def test_user_cannot_borrow_same_book_twice(self):
+        self.user.borrow_book(self.novel)
 
-print("All User + Book integration tests passed!")
+        result = self.user.borrow_book(self.novel)
+
+        self.assertFalse(result)
+        self.assertEqual(len(self.user.borrowed_books), 1)
+
+    def test_user_cannot_borrow_book_borrowed_by_another_user(self):
+        another_user = User("Bob", "secret456")
+        another_user.borrow_book(self.novel)
+
+        result = self.user.borrow_book(self.novel)
+
+        self.assertFalse(result)
+        self.assertNotIn(self.novel, self.user.borrowed_books)
+
+    def test_user_cannot_borrow_none(self):
+        result = self.user.borrow_book(None)
+
+        self.assertFalse(result)
+        self.assertEqual(self.user.borrowed_books, [])
+
+    def test_user_can_return_book(self):
+        self.user.borrow_book(self.novel)
+
+        result = self.user.return_book(self.novel)
+
+        self.assertTrue(result)
+        self.assertNotIn(self.novel, self.user.borrowed_books)
+        self.assertIsNone(self.novel.borrowed_by)
+
+    def test_user_cannot_return_unborrowed_book(self):
+        result = self.user.return_book(self.novel)
+
+        self.assertFalse(result)
+
+    def test_another_user_cannot_return_book(self):
+        another_user = User("Bob", "secret456")
+        self.user.borrow_book(self.novel)
+
+        result = another_user.return_book(self.novel)
+
+        self.assertFalse(result)
+        self.assertIn(self.novel, self.user.borrowed_books)
+
+    def test_list_borrowed_books_returns_string(self):
+        self.user.borrow_book(self.novel)
+
+        result = self.user.list_borrowed_books()
+
+        self.assertIsInstance(result, str)
+        self.assertIn("1984", result)
+        self.assertIn("N001", result)
+
+    def test_list_empty_borrowed_books(self):
+        result = self.user.list_borrowed_books()
+
+        self.assertIsInstance(result, str)
+        self.assertIn("no borrowed books", result.lower())
+
+    def test_to_dict(self):
+        self.user.borrow_book(self.novel)
+
+        result = self.user.to_dict()
+
+        self.assertEqual(result["name"], "Alice")
+        self.assertEqual(result["password"], "pass123")
+        self.assertEqual(result["borrowed_books"], ["N001"])
+
+    def test_to_dict_with_empty_borrowed_books(self):
+        result = self.user.to_dict()
+
+        self.assertEqual(result["borrowed_books"], [])
+
+    def test_to_dict_with_dictionary_book(self):
+        user = User(
+            "Bob",
+            "secret456",
+            borrowed_books=[
+                {"book_id": "B001", "title": "The Hobbit"}
+            ]
+        )
+
+        result = user.to_dict()
+
+        self.assertEqual(result["borrowed_books"], ["B001"])
+
+
+if __name__ == "__main__":
+    unittest.main()
