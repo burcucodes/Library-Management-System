@@ -31,37 +31,37 @@ class Library:
         return True
 
 
-        def get_book(self, book_id):
-            for b in self.books:
-                if b.book_id == book_id:
-                    return b
-            return None
+    def get_book(self, book_id):
+        for b in self.books:
+            if b.book_id == book_id:
+                return b
+        return None
         
 
-        def get_users(self, name):
-            for u in self.users:
-                if u.name.strip().casefold() == name.strip().casefold():
-                    return u 
-            return None
+    def get_users(self, name):
+        for u in self.users:
+            if u.name.strip().casefold() == name.strip().casefold():
+                return u 
+        return None
         
 
-        def show_all_books(self):
-            for b in self.books:
-                print(b.show_info())
+    def show_all_books(self):
+        for b in self.books:
+            print(b.show_info())
         
 
-        def login(self, name, password):
-            u = self.get_users(name)
+    def login(self, name, password):
+        u = self.get_users(name)
 
-            if u and u.password == password:
-                return u
-            return None
+        if u and u.password == password:
+            return u
+        return None
         
 
-        def save(self, file):
-            storage.save_library(self, file)
+    def save(self, file):
+        storage.save_library(self, file)
         
-        def load(self, file):
-            storage.load_library(self, file)
+    def load(self, file):
+        storage.load_library(self, file)
 
     
