@@ -24,78 +24,78 @@ def load_initial_library() -> Library:
 
 def auth_menu(library: Library):
     while True:
-        print("\n1 - Giriş yap\n2 - Hesap oluştur\n0 - Çık")
-        choice = input("Seçim: ").strip()
+        print("\n1 - Log in\n2 - Create account\n0 - Exit")
+        choice = input("Choice: ").strip()
         if choice == "0":
             return None
         if choice not in {"1", "2"}:
-            print("Geçersiz seçim.")
+            print("Invalid choice.")
             continue
 
-        name = input("Kullanıcı adı: ").strip()
-        password = input("Parola: ").strip()
+        name = input("Username: ").strip()
+        password = input("Password: ").strip()
 
         if choice == "1":
             user = library.login(name, password)
             if user is not None:
                 return user
-            print("Kullanıcı adı veya parola hatalı.")
+            print("Incorrect username or password.")
         else:
             user = User(name, password)
             if library.add_user(user):
-                print("Hesap oluşturuldu.")
+                print("Account created.")
                 return user
-            print("Hesap oluşturulamadı.")
+            print("Could not create account.")
 
 
 def run_menu(library: Library, user: User) -> None:
     while True:
         print(
-            "\n1 - Tüm kitapları listele"
-            "\n2 - Kitap ödünç al"
-            "\n3 - Kitap iade et"
-            "\n4 - Ödünç aldığım kitapları göster"
-            "\n5 - Kaydet ve çık"
+            "\n1 - List all books"
+            "\n2 - Borrow a book"
+            "\n3 - Return a book"
+            "\n4 - Show my borrowed books"
+            "\n5 - Save and exit"
         )
-        choice = input("Seçim: ").strip()
+        choice = input("Choice: ").strip()
 
         if choice == "1":
             print(library.show_all_books())
         elif choice == "2":
-            book = library.get_book(input("Kitap ID: ").strip())
+            book = library.get_book(input("Book ID: ").strip())
             if book is None:
-                print("Kitap bulunamadı.")
+                print("Book not found.")
             elif user.borrow_book(book):
-                print("Kitap ödünç alındı.")
+                print("Book borrowed.")
             else:
-                print("Kitap ödünç alınamadı.")
+                print("Could not borrow book.")
         elif choice == "3":
-            book = library.get_book(input("Kitap ID: ").strip())
+            book = library.get_book(input("Book ID: ").strip())
             if book is None:
-                print("Kitap bulunamadı.")
+                print("Book not found.")
             elif user.return_book(book):
-                print("Kitap iade edildi.")
+                print("Book returned.")
             else:
-                print("Bu kitap sizde değil.")
+                print("You do not have this book.")
         elif choice == "4":
             print(user.list_borrowed_books())
         elif choice == "5":
             try:
                 library.save(str(DATA_FILE))
             except Exception as exc:
-                print(f"Kayıt başarısız, çıkılmadı: {exc}")
+                print(f"Save failed, did not exit: {exc}")
                 continue
-            print("Kaydedildi.")
+            print("Saved.")
             break
         else:
-            print("Geçersiz seçim.")
+            print("Invalid choice.")
 
 
 def main() -> None:
     try:
         library = load_initial_library()
     except Exception as exc:
-        print(f"Veri yüklenemedi: {exc}")
+        print(f"Could not load data: {exc}")
         return
 
     user = auth_menu(library)
