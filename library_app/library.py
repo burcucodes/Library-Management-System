@@ -20,11 +20,11 @@ class Library:
     
 
     def add_user(self, user):
-        if not user.name.strip():
+        if not user.name.strip() or not user.password.strip():
             return False
     
         for u in self.users:
-            if u.name.casefold() == user.name.casefold():
+            if u.name.strip().casefold() == user.name.strip().casefold():
                 return False 
 
         self.users.append(user)
@@ -33,12 +33,12 @@ class Library:
 
     def get_book(self, book_id):
         for b in self.books:
-            if b.book_id == book_id:
+            if b.book_id.strip().casefold() == book_id.strip().casefold():
                 return b
         return None
         
 
-    def get_users(self, name):
+    def get_user(self, name):
         for u in self.users:
             if u.name.strip().casefold() == name.strip().casefold():
                 return u 
@@ -46,12 +46,11 @@ class Library:
         
 
     def show_all_books(self):
-        for b in self.books:
-            print(b.show_info())
+        return "\n".join(b.show_info() for b in self.books)
         
 
     def login(self, name, password):
-        u = self.get_users(name)
+        u = self.get_user(name)
 
         if u and u.password == password:
             return u
