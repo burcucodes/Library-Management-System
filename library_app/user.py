@@ -28,9 +28,6 @@ class User:
             return True
         return False
 
-    # def list_borrowed_books(self) -> list:
-    #     return list(self.borrowed_books)
-
     def list_borrowed_books(self) -> str:
         if not self.borrowed_books:
          return f"Hi {self.name}, you currently have no borrowed books."
@@ -49,15 +46,6 @@ class User:
                 lines.append(f"  {index}. [{book_id}] {title}")
 
         return "\n".join(lines)
-
-    # def to_dict(self) -> dict:
-    #     return {
-    #         "name": self.name,
-    #         "password": self.password,
-    #         "borrowed_book_ids": [
-    #             getattr(book, "book_id", None) for book in self.borrowed_books
-    #         ],
-    #     }
 
     def to_dict(self) -> dict[str, Any]:
      return {
