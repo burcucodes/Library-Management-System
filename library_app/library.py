@@ -33,7 +33,7 @@ class Library:
 
     def get_book(self, book_id):
         for b in self.books:
-            if b.book_id.strip().casefold() == book.book_id.strip().casefold():
+            if b.book_id.strip().casefold() == book_id.strip().casefold():
                 return b
         return None
         
